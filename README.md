@@ -5,19 +5,57 @@ Sets your iPhone's location for every app, from the phone itself. Needs iOS 17.4
 It uses the same developer feature Xcode uses to simulate a location. A loopback VPN lets the phone
 talk to its own developer service, so no computer is involved after setup.
 
-## Setup (once, needs a computer and cable)
+## Setup (once, on a Windows PC with a USB cable)
 
-1. Get `Waypoint.ipa` from the latest run in this repo's **Actions** tab, and unzip the download.
-2. On Windows, install iTunes and [iloader](https://iloader.app). Plug in your phone and unlock it.
-3. In iloader, sign in and import `Waypoint.ipa` to install it.
-4. In iloader, open **Manage Pairing File** and **Export** the file. After step 3 you can
-   copy it over USB in iTunes: phone icon > **File Sharing** > **Waypoint** > **Add File**.
-   Treat it like a password.
-5. On the phone, trust your certificate in **Settings > General > VPN & Device Management**, and turn
-   on **Settings > Privacy & Security > Developer Mode**.
-6. Open Waypoint, go to **Settings**, check the pairing file says Imported, and follow the three VPN steps.
-7. Connect to Wi-Fi with internet, pick a place and tap **Set location**. The first run downloads
-   Apple's developer files. Allow location, local network and notifications.
+You sign the app with your own Apple ID and use your own pairing file. Never use or share someone else's.
+
+**On the PC**
+
+1. Download `Waypoint.ipa` from this repo's **Releases** page.
+2. Install the Apple software and [iloader](https://iloader.app). In PowerShell, run these one at a time
+   and approve the Windows prompts:
+
+   ```powershell
+   winget install --id Apple.iTunes -e
+   ```
+
+   ```powershell
+   winget install --id Apple.AppleMobileDeviceSupport -e
+   ```
+
+   ```powershell
+   winget install --id nabdev.iloader -e
+   ```
+
+3. Plug in your iPhone, unlock it and tap **Trust**. It should appear in iloader.
+4. Sign in to iloader with your Apple ID, click **Import IPA** and choose `Waypoint.ipa`.
+5. In iloader, open **Manage Pairing File** and click **Export**. In iTunes, copy the file to the phone:
+   phone icon > **File Sharing** > **Waypoint** > **Add File**. Then delete it from the PC.
+   It gives access to your phone, so treat it like a password.
+
+**On the iPhone**
+
+1. Trust your certificate in **Settings > General > VPN & Device Management**.
+2. Turn on **Settings > Privacy & Security > Developer Mode**. The phone restarts.
+3. Open Waypoint, tap the gear and check that the pairing file says **Imported**.
+4. Follow the three VPN steps on that screen. Turn off any other VPN, since iOS runs one at a time.
+5. On Wi-Fi with internet, pick a place and tap **Set location**. Allow location, local network and
+   notifications. The first run downloads Apple's developer files. Wait for **Active**.
+
+Tap **Stop and use real location** when you're done. While it's on, everyone you share your location
+with sees the simulated one, and so may emergency services.
+
+## Problems
+
+| Message | Fix |
+| --- | --- |
+| iloader error -29004 | In iloader's settings, click **Reset Anisette State**, then sign in again. |
+| iloader error -22406 | Check your password. |
+| iloader error -20209 | Apple locked the account for now. Unlock it at [iforgot.apple.com](https://iforgot.apple.com/). |
+| iPhone doesn't appear in iloader | Install Apple Mobile Device Support (step 2), then reopen iloader. |
+| Turn on the loopback profile | Turn on `loopback.yaml` in Clash Mi. |
+
+Don't run commands that strangers post as fixes for these errors. Some are malware.
 
 ## What needs a connection
 
@@ -36,4 +74,4 @@ talk to its own developer service, so no computer is involved after setup.
 - Changing your passcode invalidates the pairing file. Export a new one.
 - Apps can detect a simulated location, and your IP address still shows roughly where you are.
 
-Built on [idevice](https://github.com/jkcoxson/idevice) (MIT).
+Built on [idevice](https://github.com/jkcoxson/idevice). Its license is in `THIRD_PARTY_LICENSES.txt`.
