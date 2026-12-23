@@ -30,6 +30,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [location]
         NSLocationWhenInUseUsageDescription: Keeps the simulated location running in the background and checks that it is really in effect.
         NSLocalNetworkUsageDescription: Finds this device's own pairing service so the location can be set without a computer.

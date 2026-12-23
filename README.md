@@ -10,11 +10,12 @@ talk to its own developer service, so no computer is involved after setup.
 1. Get `Waypoint.ipa` from the latest run in this repo's **Actions** tab, and unzip the download.
 2. On Windows, install iTunes and [iloader](https://iloader.app). Plug in your phone and unlock it.
 3. In iloader, sign in and import `Waypoint.ipa` to install it.
-4. In iloader, open **Manage Pairing File** and **Export** the file. Send it to your phone's Files app.
+4. In iloader, open **Manage Pairing File** and **Export** the file. After step 3 you can
+   copy it over USB in iTunes: phone icon > **File Sharing** > **Waypoint** > **Add File**.
    Treat it like a password.
 5. On the phone, trust your certificate in **Settings > General > VPN & Device Management**, and turn
    on **Settings > Privacy & Security > Developer Mode**.
-6. Open Waypoint, go to **Settings**, import the pairing file and follow the three VPN steps.
+6. Open Waypoint, go to **Settings**, check the pairing file says Imported, and follow the three VPN steps.
 7. Connect to Wi-Fi with internet, pick a place and tap **Set location**. The first run downloads
    Apple's developer files. Allow location, local network and notifications.
 

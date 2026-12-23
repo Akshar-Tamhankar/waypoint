@@ -36,6 +36,7 @@ struct MainView: View {
             Button("OK") {}
         } message: { Text(spoofer.alert ?? "") }
         .onAppear {
+            Storage.importDroppedFile()
             if !Storage.hasPairingFile { showSettings = true }
             if let goal = spoofer.goal { select(goal) }
         }
@@ -193,6 +194,7 @@ struct MainView: View {
 struct SettingsView: View {
     @EnvironmentObject private var spoofer: Spoofer
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
     @State private var importing = false
     @State private var paired = Storage.hasPairingFile
     @State private var message: String?
@@ -225,6 +227,11 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .toolbar { Button("Done") { dismiss() } }
+            .onChange(of: phase) { _, new in
+                guard new == .active else { return }
+                Storage.importDroppedFile()
+                paired = Storage.hasPairingFile
+            }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in
                 do {
                     try Storage.importPairingFile(from: result.get())

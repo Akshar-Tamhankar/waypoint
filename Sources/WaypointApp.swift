@@ -10,7 +10,10 @@ struct WaypointApp: App {
             MainView().environmentObject(spoofer)
         }
         .onChange(of: phase) { _, new in
-            if new == .active { spoofer.wake() }
+            if new == .active {
+                Storage.importDroppedFile()
+                spoofer.wake()
+            }
         }
     }
 }

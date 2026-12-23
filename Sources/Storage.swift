@@ -38,6 +38,15 @@ enum Storage {
         try? url.setResourceValues(values)
     }
 
+    /// Imports a pairing file copied into the app over USB, then removes the visible copy.
+    static func importDroppedFile() {
+        let files = (try? FileManager.default.contentsOfDirectory(at: .documentsDirectory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where ["plist", "mobiledevicepairing"].contains(file.pathExtension.lowercased()) {
+            guard (try? importPairingFile(from: file)) != nil else { continue }
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     // MARK: Developer files
 
     static var usesCryptex: Bool {
