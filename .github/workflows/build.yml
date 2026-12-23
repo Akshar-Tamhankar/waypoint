@@ -1,0 +1,37 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch idevice library
+        run: |
+          curl -fsSL -o idevice.zip https://github.com/jkcoxson/idevice/releases/download/v0.1.68/idevice-xcframework-v0.1.68.zip
+          echo "c9eccdd1942de756d746a2569d93302774ab0eff1cff314ec8118f768b3d8dc7  idevice.zip" | shasum -a 256 -c
+          unzip -q idevice.zip -d unpacked
+          mkdir -p Vendor && mv unpacked/swift/IDevice.xcframework Vendor/
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Waypoint.xcodeproj -scheme Waypoint -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build.log | grep -E "error:|Undefined|referenced from|BUILD"
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Waypoint.app Payload/
+          zip -qry Waypoint.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Waypoint-ipa
+          path: Waypoint.ipa

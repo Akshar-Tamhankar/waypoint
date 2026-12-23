@@ -1,0 +1,8 @@
+Vendor/
+Generated/
+*.xcodeproj
+build/
+*.ipa
+# Pairing files are credentials for your phone. Never commit them.
+*.mobiledevicepairing
+*pairing*.plist
