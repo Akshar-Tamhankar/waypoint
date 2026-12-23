@@ -5,11 +5,22 @@ Sets your iPhone's location for every app, from the phone itself. Needs iOS 17.4
 It uses the same developer feature Xcode uses to simulate a location. A loopback VPN lets the phone
 talk to its own developer service, so no computer is involved after setup.
 
-## Setup (once, on a Windows PC with a USB cable)
+## Setup (once, on a Mac or Windows PC with a USB cable)
 
 You sign the app with your own Apple ID and use your own pairing file. Never use or share someone else's.
 
-**On the PC**
+**On a Mac**
+
+1. Download `Waypoint.ipa` from this repo's **Releases** page.
+2. Install [iloader for Mac](https://github.com/nab138/iloader/releases/latest/download/iloader-darwin-universal.dmg).
+   You don't need iTunes.
+3. Plug in your iPhone, unlock it and tap **Trust**. It should appear in iloader.
+4. Sign in to iloader with your Apple ID, click **Import IPA** and choose `Waypoint.ipa`.
+5. In iloader, open **Manage Pairing File** and click **Export**. In Finder, click your iPhone in the
+   sidebar, open the **Files** tab and drag the file onto **Waypoint**. Then delete it from the Mac.
+   It gives access to your phone, so treat it like a password.
+
+**On a Windows PC**
 
 1. Download `Waypoint.ipa` from this repo's **Releases** page.
 2. Install the Apple software and [iloader](https://iloader.app). In PowerShell, run these one at a time
@@ -52,7 +63,7 @@ with sees the simulated one, and so may emergency services.
 | iloader error -29004 | In iloader's settings, click **Reset Anisette State**, then sign in again. |
 | iloader error -22406 | Check your password. |
 | iloader error -20209 | Apple locked the account for now. Unlock it at [iforgot.apple.com](https://iforgot.apple.com/). |
-| iPhone doesn't appear in iloader | Install Apple Mobile Device Support (step 2), then reopen iloader. |
+| iPhone doesn't appear in iloader (Windows) | Install Apple Mobile Device Support (Windows step 2), then reopen iloader. |
 | Turn on the loopback profile | Turn on `loopback.yaml` in Clash Mi. |
 
 Don't run commands that strangers post as fixes for these errors. Some are malware.
