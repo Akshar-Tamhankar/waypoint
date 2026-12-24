@@ -88,6 +88,7 @@ final class Spoofer: NSObject, ObservableObject {
 
     private func loop() async {
         var failures = 0
+        var slowReplies = 0
         while true {
             guard goal != nil else {
                 await shutDown()
@@ -98,9 +99,23 @@ final class Spoofer: NSObject, ObservableObject {
                 let link = try await openLink()
                 // The goal may have changed or been cleared while connecting.
                 guard let place = goal else { continue }
-                try await link.set(latitude: place.latitude, longitude: place.longitude)
+                do {
+                    try await link.set(latitude: place.latitude, longitude: place.longitude)
+                } catch LinkError.timeout(_) where slowReplies < 9 && !NetworkState.current().canOpenLink {
+                    // Slow isn't dead. Give this link about a minute before giving it up.
+                    slowReplies += 1
+                    verified = false
+                    if goal != nil { status = .recovering("The link is slow on cell data. Holding on to it.") }
+                    await pause(1)
+                    continue
+                }
+                slowReplies = 0
                 lastSent = Date()
                 failures = 0
+                let network = NetworkState.current()
+                if status != .active, goal != nil, !network.wifi, !network.cellular {
+                    notify("Waypoint is active", "You can turn Airplane Mode off now. Keep Clash Mi on.")
+                }
                 if goal != nil { status = .active }
                 if outageNotified {
                     outageNotified = false
@@ -109,6 +124,7 @@ final class Spoofer: NSObject, ObservableObject {
                 await pause(3)
             } catch {
                 dropLink()
+                slowReplies = 0
                 guard goal != nil else { continue }
                 failures += 1
                 verified = false
@@ -246,6 +262,10 @@ extension Spoofer: CLLocationManagerDelegate {
         if mismatches >= 3, Date().timeIntervalSince(lastForcedReconnect) > 30 {
             mismatches = 0
             lastForcedReconnect = Date()
+            guard NetworkState.current().canOpenLink else {
+                notify("Check your location", "iOS is reporting a different location than the one you set.")
+                return
+            }
             dropLink()
             wake()
         }

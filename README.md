@@ -75,7 +75,8 @@ Don't run commands that strangers post as fixes for these errors. Some are malwa
 | Internet drops while active | Nothing. The link is inside the phone. |
 | Wi-Fi changes or drops while active | The existing link is kept if it still works. |
 | The link dies | It reconnects by itself and sends a notification. Your real location can show until it's back. |
-| Starting or reconnecting on cellular only | Join any Wi-Fi, or turn on Airplane Mode until it says Active. |
+| Switching to cellular while active | The link is kept as long as it responds, and slow replies are tolerated. |
+| Starting or reconnecting on cellular only | iOS blocks it. With Clash Mi on, turn on Airplane Mode, wait for **Active**, then turn it off. Or join any Wi-Fi. |
 | After restarting the phone | Start once with internet so the developer files can be installed again. |
 | You swipe Waypoint away | Spoofing stops. Leave it in the background instead. |
 

@@ -15,8 +15,16 @@ struct NetworkState {
         var next = list
         while let item = next {
             next = item.pointee.ifa_next
-            guard item.pointee.ifa_addr?.pointee.sa_family == sa_family_t(AF_INET) else { continue }
+            guard let address = item.pointee.ifa_addr else { continue }
             let name = String(cString: item.pointee.ifa_name)
+            // Some carriers are IPv6 only. Link-local addresses exist even with no service.
+            if name.hasPrefix("pdp_ip"), address.pointee.sa_family == sa_family_t(AF_INET6) {
+                let isLinkLocal = address.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) {
+                    withUnsafeBytes(of: $0.pointee.sin6_addr) { $0[0] == 0xfe && $0[1] & 0xc0 == 0x80 }
+                }
+                if !isLinkLocal { state.cellular = true }
+            }
+            guard address.pointee.sa_family == sa_family_t(AF_INET) else { continue }
             if name.hasPrefix("utun") || name.hasPrefix("ipsec") { state.vpn = true }
             if name == "en0" { state.wifi = true }
             if name.hasPrefix("pdp_ip") { state.cellular = true }
@@ -24,10 +32,14 @@ struct NetworkState {
         return state
     }
 
+    /// iOS only accepts a new link on Wi-Fi or with every radio off, so on cellular the current
+    /// link can't be replaced and is worth holding on to.
+    var canOpenLink: Bool { wifi || !cellular }
+
     /// The most likely fix, or nil if the network looks fine.
     var hint: String? {
         if !vpn { return "Turn on the loopback profile in Clash Mi." }
-        if !wifi && cellular { return "Join any Wi-Fi, or turn on Airplane Mode until this says Active." }
+        if !wifi && cellular { return "Can't start on cell data. Turn on Airplane Mode with Clash Mi still on, wait for Active, then turn it off. Or join any Wi-Fi." }
         return nil
     }
 }
